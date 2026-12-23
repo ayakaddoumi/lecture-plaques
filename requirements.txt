@@ -1,0 +1,16 @@
+ultralytics>=8.3
+torch>=2.2          # version CPU suffisante
+opencv-python>=4.9
+scikit-learn>=1.4
+scikit-image>=0.22
+numpy
+pandas
+matplotlib
+joblib
+pillow
+fastapi>=0.110
+uvicorn[standard]
+python-multipart
+# tests
+pytest
+httpx

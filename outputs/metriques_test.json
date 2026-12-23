@@ -1,0 +1,75 @@
+{
+  "detection_ultralytics_test": {
+    "precision": 0.857,
+    "rappel": 0.71,
+    "mAP50": 0.741,
+    "mAP50-95": 0.388
+  },
+  "detection_iou50_images_originales": {
+    "plaques_annotees": 59,
+    "rappel": 0.78,
+    "rappel_plaques_lisibles": 0.927,
+    "faux_positifs_total": 23
+  },
+  "lecture_sur_boites_annotees": {
+    "plaques": 41,
+    "lecture_exacte": 0.317,
+    "lecture_exacte_tolerante_O0_I1": 0.439,
+    "CER": 0.362,
+    "precision_caracteres_1_moins_CER": 0.638
+  },
+  "pipeline_complet": {
+    "plaques": 41,
+    "lecture_exacte": 0.268,
+    "lecture_exacte_tolerante_O0_I1": 0.415,
+    "CER": 0.41,
+    "precision_caracteres_1_moins_CER": 0.59
+  },
+  "segmentation_bon_nombre_de_caracteres": 0.561,
+  "classifieurs_sur_vrais_caracteres": {
+    "n_caracteres": 154,
+    "resultats": [
+      {
+        "modele": "K-NN",
+        "descripteur": "pixels",
+        "acc_test_polices_inconnues": 0.9366,
+        "acc_vrais_caracteres_test": 0.87
+      },
+      {
+        "modele": "SVM",
+        "descripteur": "pixels",
+        "acc_test_polices_inconnues": 0.9553,
+        "acc_vrais_caracteres_test": 0.877
+      },
+      {
+        "modele": "K-NN",
+        "descripteur": "hog",
+        "acc_test_polices_inconnues": 0.9364,
+        "acc_vrais_caracteres_test": 0.87
+      },
+      {
+        "modele": "SVM",
+        "descripteur": "hog",
+        "acc_test_polices_inconnues": 0.9507,
+        "acc_vrais_caracteres_test": 0.903
+      },
+      {
+        "modele": "K-NN",
+        "descripteur": "hog+pixels",
+        "acc_test_polices_inconnues": 0.9436,
+        "acc_vrais_caracteres_test": 0.909
+      },
+      {
+        "modele": "SVM",
+        "descripteur": "hog+pixels",
+        "acc_test_polices_inconnues": 0.9572,
+        "acc_vrais_caracteres_test": 0.903
+      }
+    ]
+  },
+  "temps_cpu_ms": {
+    "detection_par_image": 43.8,
+    "segmentation_par_plaque": 8.8,
+    "classification_par_plaque": 26.4
+  }
+}

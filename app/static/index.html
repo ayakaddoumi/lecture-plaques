@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LecturePlaque · Reconnaissance de plaques d'immatriculation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'><rect x='2' y='2' width='60' height='36' rx='6' fill='%23f5c518' stroke='%23111' stroke-width='4'/><text x='32' y='29' font-family='Arial' font-weight='bold' font-size='22' text-anchor='middle'>LP</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-plate">LP</span>
+    <div>
+      <div class="brand-name">LecturePlaque</div>
+      <div class="brand-sub">Sujet 6 · Détection et reconnaissance de plaques d'immatriculation</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="reco" role="tab">Reconnaissance</button>
+    <button class="tab" data-view="historique" role="tab">Historique</button>
+    <button class="tab" data-view="perf" role="tab">Performances</button>
+    <button class="tab" data-view="fonctionnement" role="tab">Fonctionnement</button>
+  </nav>
+  <div class="status" id="status"><span class="dot"></span><span id="status-text">Connexion…</span></div>
+</header>
+
+<main>
+  <!-- ================= RECONNAISSANCE ================= -->
+  <section class="view active" id="view-reco">
+    <div class="reco-grid">
+      <aside class="panel">
+        <h2>1. Choisir une image</h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+          <strong>Déposez une photo ici</strong>
+          <span>ou cliquez pour choisir un fichier (JPG, PNG · 10 Mo max)</span>
+        </label>
+        <button class="btn btn-secondary wide" id="btn-webcam">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          Prendre une photo avec la webcam
+        </button>
+
+        <h2>2. Réglages</h2>
+        <div class="field">
+          <span class="field-label">Classifieur de caractères (phase 3)</span>
+          <div class="segmented" id="clf-choice">
+            <button data-clf="svm" class="on">SVM</button>
+            <button data-clf="knn">K-NN</button>
+          </div>
+          <small id="clf-detail" class="muted"></small>
+        </div>
+        <div class="field">
+          <label class="field-label" for="seuil">Seuil de confiance de la détection : <b id="seuil-val">0,25</b></label>
+          <input type="range" id="seuil" min="0.05" max="0.9" step="0.05" value="0.25">
+          <small class="muted">Plus bas : plus de plaques trouvées, mais plus de fausses détections.</small>
+        </div>
+        <button class="btn btn-primary wide" id="btn-relancer" disabled>Relancer l'analyse avec ces réglages</button>
+
+        <h2>Ou essayer un exemple <small class="muted">(jeu de test)</small></h2>
+        <div class="examples" id="examples"></div>
+      </aside>
+
+      <div class="result-area">
+        <div class="empty" id="empty">
+          <div class="empty-plate">AB·123·CD</div>
+          <h3>Aucune image analysée</h3>
+          <p>Choisissez une photo, prenez-en une avec la webcam ou cliquez sur un exemple.
+            Les 4 phases du pipeline s'afficheront ici, étape par étape.</p>
+        </div>
+
+        <div class="loading hidden" id="loading">
+          <div class="spinner"></div><p>Analyse en cours…</p>
+        </div>
+
+        <div class="result hidden" id="result">
+          <div class="result-head">
+            <div>
+              <div class="eyebrow" id="res-count"></div>
+              <div class="plates-read" id="plates-read"></div>
+            </div>
+            <div class="kpis-small" id="res-kpis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Temps de calcul par phase (CPU)</div>
+            <div class="timebar" id="timebar"></div>
+            <div class="timelegend" id="timelegend"></div>
+          </div>
+
+          <div class="card feedback" id="feedback">
+            <span>La lecture est-elle correcte ?</span>
+            <button class="btn btn-ok" id="fb-yes">Oui</button>
+            <button class="btn btn-ghost" id="fb-no">Non, corriger</button>
+            <form id="fb-form" class="hidden">
+              <input id="fb-text" placeholder="Texte exact de la plaque" maxlength="40" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Enregistrer</button>
+            </form>
+            <span class="fb-msg" id="fb-msg"></span>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Image analysée <span class="muted" id="res-size"></span></div>
+            <img id="res-annotated" class="annotated" alt="Image annotée">
+          </div>
+
+          <div class="plate-tabs" id="plate-tabs"></div>
+          <div id="steps"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HISTORIQUE ================= -->
+  <section class="view" id="view-historique">
+    <div class="section-head">
+      <div>
+        <h1>Historique des analyses</h1>
+        <p class="muted">Chaque analyse est enregistrée (SQLite). Les lectures validées ou corrigées
+          forment un jeu de plaques réelles étiquetées, réutilisable pour améliorer le modèle.</p>
+      </div>
+      <a class="btn btn-secondary" href="/api/historique/export.csv">Exporter en CSV</a>
+    </div>
+    <div class="kpis" id="hist-stats"></div>
+    <div class="hist-grid" id="hist-list"></div>
+  </section>
+
+  <!-- ================= PERFORMANCES ================= -->
+  <section class="view" id="view-perf">
+    <div class="section-head">
+      <div>
+        <h1>Performances mesurées</h1>
+        <p class="muted">Jeu de test : 53 images jamais vues à l'entraînement (photos en double regroupées
+          avant le découpage), 41 plaques lisibles transcrites à la main.</p>
+      </div>
+    </div>
+    <div class="kpis" id="perf-kpis"></div>
+    <div class="perf-grid">
+      <div class="card"><div class="card-title">Détection (YOLOv8n)</div><table class="tbl" id="tbl-det"></table></div>
+      <div class="card"><div class="card-title">Lecture des plaques lisibles</div><table class="tbl" id="tbl-read"></table>
+        <p class="note">« Tolérante » : O/0 et I/1 confondus (même dessin sur beaucoup de plaques).
+          CER : taux d'erreur par caractère (distance d'édition / longueur).</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Classifieurs de caractères (phase 3) : K-NN contre SVM</div>
+      <table class="tbl" id="tbl-clf"></table>
+      <p class="note">« Polices inconnues » : caractères générés avec 8 polices jamais vues à l'entraînement.
+        « Vrais caractères » : caractères découpés sur les plaques du test (quand la segmentation trouve le bon nombre).</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </section>
+
+  <!-- ================= FONCTIONNEMENT ================= -->
+  <section class="view" id="view-fonctionnement">
+    <div class="section-head"><div>
+      <h1>Comment ça marche</h1>
+      <p class="muted">Un pipeline en 4 phases, conforme au cahier des charges, qui s'exécute entièrement sur CPU.</p>
+    </div></div>
+    <div class="phases">
+      <div class="phase"><span class="phase-n">1</span><h3>Prétraitement</h3>
+        <p>L'image est redimensionnée en <b>320x320</b> avant la détection. La plaque recadrée est binarisée puis
+          nettoyée par une <b>ouverture</b> (supprime les points de bruit) et une <b>fermeture</b> (recolle les traits coupés).</p>
+        <code>src/preprocessing.py</code></div>
+      <div class="phase"><span class="phase-n">2</span><h3>Extraction</h3>
+        <p><b>YOLOv8-nano</b> (3,2 M paramètres), fine-tuné sur CPU, localise la plaque. Les caractères sont ensuite
+          isolés par <b>contours OpenCV</b> : filtres géométriques, découpe des caractères collés, alignement
+          sur une ligne de tête et de pied, redressement automatique.</p>
+        <code>src/detection.py · src/segmentation.py</code></div>
+      <div class="phase"><span class="phase-n">3</span><h3>Apprentissage</h3>
+        <p>Chaque caractère est normalisé en 28x28 puis décrit par <b>HOG + pixels</b>. Un <b>SVM</b> et un
+          <b>K-NN</b> (Scikit-Learn) sont entraînés sur 24 192 caractères générés à partir de 42 polices et dégradés
+          (flou, bruit, rotation…).</p>
+        <code>scripts/04_train_classifier.py</code></div>
+      <div class="phase"><span class="phase-n">4</span><h3>Reconnaissance</h3>
+        <p>Les caractères classés sont remis dans l'ordre de lecture (une ou deux lignes) pour former la
+          <b>chaîne alphanumérique</b> de la plaque. Environ 80 ms par image sur un processeur portable.</p>
+        <code>src/pipeline.py</code></div>
+    </div>
+
+    <h2 class="mt">Architecture de l'application</h2>
+    <div class="archi">
+      <div class="archi-box"><b>Navigateur</b><span>HTML · CSS · JavaScript</span><span>envoi, webcam, affichage des étapes</span></div>
+      <div class="archi-arrow">HTTP / JSON →</div>
+      <div class="archi-box accent"><b>API FastAPI</b><span>validation (Pydantic)</span><span>modèles chargés 1 fois</span><span><a href="/docs" target="_blank">documentation /docs</a></span></div>
+      <div class="archi-arrow">→</div>
+      <div class="archi-col">
+        <div class="archi-box"><b>Pipeline de vision</b><span>OpenCV · YOLOv8n · Scikit-Learn</span></div>
+        <div class="archi-box"><b>SQLite</b><span>historique et corrections</span></div>
+      </div>
+    </div>
+
+    <div class="two-col mt">
+      <div class="card"><div class="card-title">Points forts</div><ul class="list">
+        <li>Détection fiable : 92,7 % des plaques lisibles du test sont trouvées.</li>
+        <li>90 % des vrais caractères reconnus quand la segmentation est bonne.</li>
+        <li>Protocole honnête : doublons regroupés avant le découpage, polices de test jamais vues.</li>
+        <li>Rapide et léger : tout tourne sur CPU, sans carte graphique.</li>
+      </ul></div>
+      <div class="card"><div class="card-title">Limites et pistes</div><ul class="list">
+        <li>La segmentation classique est le maillon faible (perspective forte, plaques sur 2 lignes, fonds texturés).</li>
+        <li>O/0 et I/1 sont ambigus sans règle de format par pays.</li>
+        <li>Piste : réentraîner le classifieur avec les plaques corrigées dans l'historique.</li>
+        <li>Piste : correction de perspective par homographie sur les 4 coins de la plaque.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+
+<!-- webcam -->
+<div class="modal hidden" id="cam-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><b>Webcam</b><button class="icon-btn" id="cam-close" aria-label="Fermer">✕</button></div>
+    <video id="cam-video" autoplay playsinline muted></video>
+    <p class="muted small">Placez la plaque bien en face, assez grande dans l'image.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cam-cancel">Annuler</button>
+      <button class="btn btn-primary" id="cam-shoot">Capturer et analyser</button>
+    </div>
+  </div>
+</div>
+
+<!-- agrandissement d'image -->
+<div class="modal hidden" id="lightbox"><img id="lightbox-img" alt=""></div>
+
+<div class="toast hidden" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

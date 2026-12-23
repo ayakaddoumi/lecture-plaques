@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+data/raw/
+data/yolo/
+data/chars/
+outputs/runs/
+outputs/_*.png
+*.pt
+!models/*.pt
+data/app/
+.pytest_cache/

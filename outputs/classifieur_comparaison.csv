@@ -1,0 +1,7 @@
+modele,descripteur,dim,params,acc_validation,acc_test_polices_inconnues,temps_entrainement_s,ms_par_caractere,acc_vrais_caracteres_test
+K-NN,pixels,256,"{""n_neighbors"": 5}",0.929,0.9366,14.0,0.707,0.87
+SVM,pixels,256,"{""C"": 10}",0.9588,0.9553,42.1,1.967,0.877
+K-NN,hog,324,"{""n_neighbors"": 5}",0.9305,0.9364,8.9,0.178,0.87
+SVM,hog,324,"{""C"": 3}",0.952,0.9507,53.4,3.68,0.903
+K-NN,hog+pixels,580,"{""n_neighbors"": 3}",0.9382,0.9436,14.5,0.285,0.909
+SVM,hog+pixels,580,"{""C"": 10}",0.9645,0.9572,87.8,4.161,0.903
